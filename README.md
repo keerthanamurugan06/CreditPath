@@ -12,12 +12,11 @@ The shared account flow needs a Supabase project. Create a project in Supabase, 
 
 1. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). This explicitly grants the server-side `service_role` access to the app tables while denying direct browser roles. If you ran an earlier schema version before that grant was added, run the `service_role` grant block from the current file as well.
 2. In Supabase **Project Settings → API Keys**, copy the project URL, publishable key, and secret key.
-3. In the Vercel project, open **Settings → Environment Variables**. Add these variables for Production, Preview, and Development:
+3. In the Vercel project, open **Settings → Environment Variables**. Add these variables for **Production** (Preview and Development are optional):
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY`
    - `SUPABASE_SECRET_KEY` (server-side only; never add this to frontend code)
-   - `REGISTRATION_ALIAS_SECRET` (a long random secret used to map register numbers to internal auth identities)
-4. Redeploy the Vercel project.
+4. Redeploy the Vercel project. The old `REGISTRATION_ALIAS_SECRET` variable is no longer used and can be removed from Vercel.
 5. Create your own student account through the site. In Supabase **Authentication → Users**, copy its user ID. In SQL Editor, run the admin bootstrap statement at the bottom of `supabase/schema.sql`, replacing the placeholder UUID. This makes your account the first approved administrator.
 6. Sign in as admin. Import each department's official curriculum, review extracted requirements and course rows, then submit it. Under **Admin review**, check it and publish it. Only approved/published curricula are assigned automatically after student sign-in.
 7. Use **Admin review → Upload the approved Open Electives PDF** to publish the shared Open Electives catalog for students.
@@ -25,9 +24,9 @@ The shared account flow needs a Supabase project. Create a project in Supabase, 
 
 ### Sign-in and privacy
 
-Students sign in with registration number and password. New accounts remain pending until a department admin approves them. Each student's status, grades, and semesters are saved in their own progress row; server routes check the signed-in user before reading or writing that row. Curriculum uploads are drafts until an admin publishes them. Direct browser access to the database tables is disabled by row-level security. The Supabase secret key and registration alias secret must stay in Vercel server environment variables.
+Students sign in with email and password. Name, registration number, and department are saved in the student profile; new accounts remain pending until a department admin approves them. The server confirms the Auth account at creation, so this setup does not send a verification email. Ask students to enter an email address they can access; admin approval still gates access to progress. Each student's status, grades, and semesters are saved in their own progress row; server routes check the signed-in user before reading or writing that row. Curriculum uploads are drafts until an admin publishes them. Direct browser access to the database tables is disabled by row-level security. The Supabase secret key must stay in Vercel server environment variables.
 
-The initial sign-in does not collect or verify a personal email address, so email password recovery is unavailable. If a student forgets a password, an administrator must reset it from Supabase Authentication. Treat registration numbers and passwords as private, and use Supabase's project access controls for database administration.
+Accounts use the student's email address for sign-in. If a student forgets a password, an administrator can reset it from Supabase Authentication. Treat registration numbers, email addresses, and passwords as private, and use Supabase's project access controls for database administration.
 
 ## Curriculum accuracy
 
