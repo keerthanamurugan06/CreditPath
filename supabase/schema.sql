@@ -50,6 +50,17 @@ alter table public.open_elective_catalog enable row level security;
 
 revoke all on public.student_profiles, public.curricula, public.student_progress, public.open_elective_catalog from anon, authenticated;
 
+-- The Vercel API uses the server-side Supabase secret key, which maps to
+-- service_role. Grant that role table access explicitly because automatic
+-- table exposure may be disabled in the Supabase project settings.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table
+  public.student_profiles,
+  public.curricula,
+  public.student_progress,
+  public.open_elective_catalog
+to service_role;
+
 drop policy if exists "No direct browser access to student_profiles" on public.student_profiles;
 drop policy if exists "No direct browser access to curricula" on public.curricula;
 drop policy if exists "No direct browser access to student_progress" on public.student_progress;

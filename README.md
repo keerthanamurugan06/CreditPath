@@ -10,7 +10,7 @@ Open `index.html` in a modern browser, or deploy this folder as the Vercel proje
 
 The shared account flow needs a Supabase project. Create a project in Supabase, then:
 
-1. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql).
+1. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). This explicitly grants the server-side `service_role` access to the app tables while denying direct browser roles. If you ran an earlier schema version before that grant was added, run the `service_role` grant block from the current file as well.
 2. In Supabase **Project Settings → API Keys**, copy the project URL, publishable key, and secret key.
 3. In the Vercel project, open **Settings → Environment Variables**. Add these variables for Production, Preview, and Development:
    - `SUPABASE_URL`
