@@ -5,7 +5,7 @@ module.exports = async (req, res) => {
     const { user, profile } = await requireStudent(req);
     const curricula = await rest(`curricula?department=eq.${encodeURIComponent(profile.department)}&is_published=eq.true&select=id,department,version,category_requirements,courses,source,updated_at&order=updated_at.desc&limit=1`);
     const curriculum = curricula[0];
-    if (!curriculum) return profile.role === 'admin' ? json(res, 200, { profile, curriculum: null }) : json(res, 404, { error: `No published curriculum is available for ${profile.department}. Contact your department admin.` });
+    if (!curriculum) return json(res, 200, { profile, curriculum: null, setupRequired: true });
     if (req.method === 'GET') {
       const records = await rest(`student_progress?user_id=eq.${encodeURIComponent(user.id)}&curriculum_id=eq.${encodeURIComponent(curriculum.id)}&select=courses,updated_at&limit=1`);
       const saved = records[0]?.courses;

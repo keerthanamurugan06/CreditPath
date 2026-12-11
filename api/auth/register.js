@@ -10,13 +10,13 @@ module.exports = async (req, res) => {
     const user = await authAdmin('admin/users', { method: 'POST', body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { name, registration_number: registrationNumber, department } }) });
     try {
       stage = 'saving student profile';
-      await rest('student_profiles', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ user_id: user.id, name, registration_number: registrationNumber, department, approval_status: 'pending', role: 'student' }) });
+      await rest('student_profiles', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ user_id: user.id, name, registration_number: registrationNumber, department, approval_status: 'approved', role: 'student' }) });
     } catch (e) {
       await authAdmin(`admin/users/${encodeURIComponent(user.id)}`, { method: 'DELETE' }).catch(() => {});
       if (e.status === 409) return json(res, 409, { error: 'An account already exists for that register number.' });
       throw e;
     }
-    json(res, 201, { message: 'Account created. A department admin must approve it before you can use the tracker.' });
+    json(res, 201, { message: 'Account created. You can now sign in with your email and password.' });
   } catch (e) {
     console.error(`[DegreePath] registration failed while ${stage}; status=${Number(e.status) || 500}; type=${e.name || 'Error'}`);
     error(res, e);

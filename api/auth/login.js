@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
     const profiles = await rest(`student_profiles?user_id=eq.${encodeURIComponent(session.user.id)}&select=user_id,name,registration_number,department,approval_status,role&limit=1`);
     const profile = profiles[0];
     if (!profile) return json(res, 403, { error: 'Student profile was not found.' });
-    if (profile.approval_status !== 'approved') return json(res, 403, { error: 'Your account is waiting for department admin approval.', pending: true });
+    if (profile.approval_status === 'rejected') return json(res, 403, { error: 'This account is disabled. Contact the site administrator.' });
     json(res, 200, { accessToken: session.access_token, refreshToken: session.refresh_token, expiresIn: session.expires_in, profile });
   } catch (e) { error(res, e); }
 };

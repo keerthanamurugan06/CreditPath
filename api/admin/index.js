@@ -4,20 +4,13 @@ module.exports = async (req, res) => {
   try {
     await requireAdmin(req);
     if (req.method === 'GET') {
-      const [profiles, curricula, electives] = await Promise.all([
-        rest('student_profiles?approval_status=eq.pending&select=user_id,name,registration_number,department,approval_status&order=created_at.asc'),
+      const [curricula, electives] = await Promise.all([
         rest('curricula?select=id,department,version,is_published,created_at,source,category_requirements,courses,review_status&order=created_at.desc'),
         rest('open_elective_catalog?select=id,course_list,source,updated_at&limit=1')
       ]);
-      return json(res, 200, { pendingProfiles: profiles, curricula, openElectives: electives[0] || null });
+      return json(res, 200, { curricula, openElectives: electives[0] || null });
     }
     const input = await body(req);
-    if (input.action === 'approve-student') {
-      const uid = String(input.userId || '');
-      if (!/^[0-9a-f-]{36}$/i.test(uid)) return json(res, 400, { error: 'Invalid student id.' });
-      await rest(`student_profiles?user_id=eq.${encodeURIComponent(uid)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ approval_status: 'approved' }) });
-      return json(res, 200, { ok: true });
-    }
     if (input.action === 'submit-curriculum') {
       const { department, version, categories, courses, source } = input.curriculum || {};
       if (typeof department !== 'string' || !department.trim() || typeof version !== 'string' || !version.trim() || !Array.isArray(categories) || !Array.isArray(courses) || courses.length > 1200) return json(res, 400, { error: 'Provide a department, version, category requirements, and course list.' });

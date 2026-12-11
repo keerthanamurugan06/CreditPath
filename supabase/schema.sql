@@ -6,7 +6,7 @@ create table if not exists public.student_profiles (
   name text not null check (length(name) between 2 and 100),
   registration_number text not null,
   department text not null,
-  approval_status text not null default 'pending' check (approval_status in ('pending','approved','rejected')),
+  approval_status text not null default 'approved' check (approval_status in ('pending','approved','rejected')),
   role text not null default 'student' check (role in ('student','admin')),
   created_at timestamptz not null default now(),
   constraint student_profiles_register_number_unique unique (registration_number)
@@ -33,6 +33,10 @@ create table if not exists public.student_progress (
   updated_at timestamptz not null default now(),
   primary key (user_id, curriculum_id)
 );
+
+-- Remove the old manual account-approval gate for existing student accounts.
+alter table public.student_profiles alter column approval_status set default 'approved';
+update public.student_profiles set approval_status = 'approved' where approval_status = 'pending';
 
 create table if not exists public.open_elective_catalog (
   id uuid primary key default gen_random_uuid(),
